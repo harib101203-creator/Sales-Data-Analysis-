@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraForecast - AI Sales Forecasting & Growth Engine</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- ApexCharts -->
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon-wrapper">
+          <i data-lucide="brain-circuit" class="logo-icon"></i>
+        </div>
+        <div class="logo-text">
+          <h1>AuraForecast</h1>
+          <span>AI Growth Engine</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <button class="nav-btn active" data-target="dashboard-tab">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-btn" data-target="simulator-tab">
+          <i data-lucide="sliders"></i>
+          <span>What-If Simulator</span>
+        </button>
+        <button class="nav-btn" data-target="drivers-tab">
+          <i data-lucide="activity"></i>
+          <span>Sales Drivers</span>
+        </button>
+        <button class="nav-btn" data-target="recommender-tab">
+          <i data-lucide="sparkles"></i>
+          <span>Growth Recommender</span>
+        </button>
+        <button class="nav-btn" data-target="model-tab">
+          <i data-lucide="cpu"></i>
+          <span>Model Manager</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="model-status-card">
+          <div class="status-indicator-wrapper">
+            <span class="status-dot online"></span>
+            <span class="status-text">Random Forest Active</span>
+          </div>
+          <p class="model-meta">R² Score: <span id="sidebar-r2">--</span></p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Header Bar -->
+      <header class="top-header">
+        <div class="header-title-container">
+          <h2 id="section-title">Executive Dashboard</h2>
+          <p id="section-subtitle">Simulate future trajectories, identify sales drivers, and implement AI recommendations</p>
+        </div>
+        <div class="header-actions">
+          <div class="filter-group">
+            <label for="state-filter"><i data-lucide="map-pin"></i> Region</label>
+            <select id="state-filter">
+              <option value="ALL">All States</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+            </select>
+          </div>
+          <div class="date-badge">
+            <i data-lucide="calendar"></i>
+            <span id="current-date">--</span>
+          </div>
+          <div class="user-profile">
+            <div class="avatar">PM</div>
+            <div class="profile-info">
+              <span class="user-name">Growth Lead</span>
+              <span class="user-role">Administrator</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Container -->
+      <div class="content-body">
+        
+        <!-- SECTION 1: DASHBOARD TAB -->
+        <section id="dashboard-tab" class="tab-content active">
+          <!-- KPI Cards Grid -->
+          <div class="kpi-grid">
+            <div class="kpi-card glass-panel">
+              <div class="kpi-header">
+                <span class="kpi-label">Historical Revenue</span>
+                <div class="kpi-icon-container purple">
+                  <i data-lucide="indian-rupee"></i>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpi-hist-rev">₹0</div>
+              <div class="kpi-footer text-muted">
+                <span>Total cumulative sales records</span>
+              </div>
+            </div>
+
+            <div class="kpi-card glass-panel">
+              <div class="kpi-header">
+                <span class="kpi-label">Projected 6M Sales</span>
+                <div class="kpi-icon-container blue">
+                  <i data-lucide="trending-up"></i>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpi-proj-rev">₹0</div>
+              <div class="kpi-footer text-success" id="kpi-proj-change">
+                <i data-lucide="arrow-up-right"></i>
+                <span>Baseline model forecast</span>
+              </div>
+            </div>
+
+            <div class="kpi-card glass-panel">
+              <div class="kpi-header">
+                <span class="kpi-label">Primary Sales Driver</span>
+                <div class="kpi-icon-container green">
+                  <i data-lucide="zap"></i>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpi-top-driver">Web Traffic</div>
+              <div class="kpi-footer text-muted" id="kpi-top-driver-imp">
+                <span>-- importance score</span>
+              </div>
+            </div>
+
+            <div class="kpi-card glass-panel">
+              <div class="kpi-header">
+                <span class="kpi-label">Model Accuracy</span>
+                <div class="kpi-icon-container orange">
+                  <i data-lucide="gauge"></i>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpi-r2">--%</div>
+              <div class="kpi-footer text-muted" id="kpi-mape">
+                <span>MAPE: --</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Chart Panel -->
+          <div class="glass-panel mt-6">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h3>Sales Forecast Overview</h3>
+                <p>3-year historical weekly sales and 6-month predictive forecast baseline</p>
+              </div>
+              <div class="panel-actions">
+                <button class="btn primary-btn" onclick="app.navigateToTab('simulator-tab')">
+                  <i data-lucide="sliders"></i> Launch Simulator
+                </button>
+              </div>
+            </div>
+            <div class="chart-container large-chart">
+              <div id="overview-forecast-chart"></div>
+            </div>
+          </div>
+
+          <!-- Model Insights and Dynamic Summary Row -->
+          <div class="grid-2-col mt-6">
+            <div class="glass-panel">
+              <div class="panel-header">
+                <h3>Primary Growth Factors</h3>
+                <p>Top factors driving weekly revenue based on Random Forest model</p>
+              </div>
+              <div class="driver-summary-list" id="dashboard-drivers-summary">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div class="glass-panel">
+              <div class="panel-header">
+                <h3>Top Growth Recommendations</h3>
+                <p>AI-driven recommendations based on historical correlations</p>
+              </div>
+              <div class="recs-summary-list" id="dashboard-recs-summary">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: WHAT-IF SIMULATOR TAB -->
+        <section id="simulator-tab" class="tab-content">
+          <div class="grid-layout-simulator">
+            <!-- Left: Adjustments Panel -->
+            <div class="glass-panel controls-card">
+              <div class="panel-header">
+                <h3>Scenario Adjustments</h3>
+                <p>Simulate market shifts and budget changes for the next 26 weeks</p>
+              </div>
+              
+              <div class="sliders-container">
+                <!-- Slider 1: Marketing Spend -->
+                <div class="slider-group">
+                  <div class="slider-info">
+                    <label for="slider-marketing"><i data-lucide="megaphone" class="slider-icon text-purple"></i> Marketing Spend</label>
+                    <span class="slider-bubble text-purple" id="val-marketing">0%</span>
+                  </div>
+                  <input type="range" class="custom-slider" id="slider-marketing" min="-50" max="150" step="5" value="0">
+                  <p class="slider-hint">Simulate scaling of digital ad budget and campaigns</p>
+                </div>
+
+                <!-- Slider 2: Average Discount -->
+                <div class="slider-group">
+                  <div class="slider-info">
+                    <label for="slider-discount"><i data-lucide="percent" class="slider-icon text-green"></i> Promo Discounts</label>
+                    <span class="slider-bubble text-green" id="val-discount">0%</span>
+                  </div>
+                  <input type="range" class="custom-slider" id="slider-discount" min="-50" max="100" step="5" value="0">
+                  <p class="slider-hint">Increase or decrease the volume of promotional discounts</p>
+                </div>
+
+                <!-- Slider 3: Price Index -->
+                <div class="slider-group">
+                  <div class="slider-info">
+                    <label for="slider-price"><i data-lucide="tag" class="slider-icon text-blue"></i> Average Product Price</label>
+                    <span class="slider-bubble text-blue" id="val-price">0%</span>
+                  </div>
+                  <input type="range" class="custom-slider" id="slider-price" min="-20" max="50" step="1" value="0">
+                  <p class="slider-hint">Simulate a price hike or decrease across products</p>
+                </div>
+
+                <!-- Slider 4: Competitor Pricing -->
+                <div class="slider-group">
+                  <div class="slider-info">
+                    <label for="slider-competitor"><i data-lucide="users" class="slider-icon text-orange"></i> Competitor Price Index</label>
+                    <span class="slider-bubble text-orange" id="val-competitor">0%</span>
+                  </div>
+                  <input type="range" class="custom-slider" id="slider-competitor" min="-20" max="50" step="1" value="0">
+                  <p class="slider-hint">Competitors raising or cutting prices in response to market</p>
+                </div>
+              </div>
+
+              <div class="simulator-actions mt-6">
+                <button class="btn secondary-btn w-100" id="reset-simulator-btn">
+                  <i data-lucide="rotate-ccw"></i> Reset to Baseline
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Dynamic Chart and Summary -->
+            <div class="simulator-results-panel">
+              <div class="glass-panel">
+                <div class="panel-header">
+                  <div class="panel-title-group">
+                    <h3>Interactive Scenario Forecast</h3>
+                    <p>Comparing baseline forecast (solid blue) with adjusted scenario (dashed teal)</p>
+                  </div>
+                  <div class="scenario-delta-badge" id="scenario-delta">
+                    <span class="label">Projected Revenue Lift:</span>
+                    <span class="val" id="delta-value">+₹0 (0.0%)</span>
+                  </div>
+                </div>
+                <div class="chart-container large-chart">
+                  <div id="scenario-forecast-chart"></div>
+                </div>
+              </div>
+
+              <!-- Comparison details -->
+              <div class="glass-panel mt-6">
+                <div class="panel-header">
+                  <h3>Weekly Forecast Breakdown</h3>
+                  <p>Detailed sales figures and confidence bounds under current scenario settings</p>
+                </div>
+                <div class="table-wrapper scrollable-table">
+                  <table class="data-table" id="forecast-table">
+                    <thead>
+                      <tr>
+                        <th>Week</th>
+                        <th>Projected Sales</th>
+                        <th>Lower Bound (95% CI)</th>
+                        <th>Upper Bound (95% CI)</th>
+                        <th>Marketing Spend</th>
+                        <th>Discount Level</th>
+                        <th>Avg Price Index</th>
+                        <th>Web Traffic</th>
+                      </tr>
+                    </thead>
+                    <tbody id="forecast-table-body">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: SALES DRIVERS TAB -->
+        <section id="drivers-tab" class="tab-content">
+          <div class="grid-2-col">
+            <!-- Feature Importance -->
+            <div class="glass-panel">
+              <div class="panel-header">
+                <h3>Feature Importance Profile</h3>
+                <p>Measures how heavily the Random Forest model relies on each feature to predict sales</p>
+              </div>
+              <div class="chart-container mid-chart">
+                <div id="importance-chart"></div>
+              </div>
+              <div class="insight-box mt-4">
+                <h4><i data-lucide="info" class="text-purple"></i> Core Driver Insight</h4>
+                <p id="importance-insight-text">Loading insights...</p>
+              </div>
+            </div>
+
+            <!-- Correlations -->
+            <div class="glass-panel">
+              <div class="panel-header">
+                <h3>Correlation with Weekly Revenue</h3>
+                <p>Indicates the strength and direction of linear relationships with Sales Revenue</p>
+              </div>
+              <div class="chart-container mid-chart">
+                <div id="correlation-chart"></div>
+              </div>
+              <div class="insight-box mt-4">
+                <h4><i data-lucide="info" class="text-green"></i> Linear Correlation Insight</h4>
+                <p id="correlation-insight-text">Loading insights...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature Breakdown Table -->
+          <div class="glass-panel mt-6">
+            <div class="panel-header">
+              <h3>Factor Analysis Matrix</h3>
+              <p>Combined summary of ML feature importances and historical correlations</p>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table" id="drivers-matrix-table">
+                <thead>
+                  <tr>
+                    <th>Factor Name</th>
+                    <th>Description</th>
+                    <th>Model Importance</th>
+                    <th>Revenue Correlation</th>
+                    <th>Impact Classification</th>
+                  </tr>
+                </thead>
+                <tbody id="drivers-matrix-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: GROWTH RECOMMENDER TAB -->
+        <section id="recommender-tab" class="tab-content">
+          <div class="recommender-header-bar glass-panel mb-6">
+            <div class="recommender-intro">
+              <h3><i data-lucide="sparkles" class="text-orange icon-glow"></i> AI growth Optimization Engine</h3>
+              <p>Based on the trained Random Forest model and active scenario adjustments, we have identified key operational changes that will maximize revenue. You can apply recommendations directly to the forecast simulator to see their compound effects.</p>
+            </div>
+            <div class="recommender-summary-badges">
+              <div class="sum-badge">
+                <span class="label">Actionable Opportunities</span>
+                <span class="val" id="recs-count">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="recommendations-container" id="recommendations-grid">
+            <!-- Dynamic Recommendation Cards will be injected here -->
+          </div>
+        </section>
+
+        <!-- SECTION 5: MODEL MANAGER TAB -->
+        <section id="model-tab" class="tab-content">
+          <div class="grid-2-col">
+            <!-- Left: Model Metrics and Retraining -->
+            <div class="glass-panel">
+              <div class="panel-header">
+                <h3>Model Training Settings</h3>
+                <p>Review metrics, export templates, and retrain the Random Forest model on custom sales data</p>
+              </div>
+
+              <div class="metrics-grid-mini mt-4">
+                <div class="mini-metric-card">
+                  <span class="label">R-Squared (R²)</span>
+                  <span class="val" id="manager-r2">--</span>
+                  <span class="desc">Proportion of variance explained by features</span>
+                </div>
+                <div class="mini-metric-card">
+                  <span class="label">MAPE</span>
+                  <span class="val" id="manager-mape">--</span>
+                  <span class="desc">Mean Absolute Percentage Error (prediction variance)</span>
+                </div>
+                <div class="mini-metric-card">
+                  <span class="label">RMSE</span>
+                  <span class="val" id="manager-rmse">--</span>
+                  <span class="desc">Root Mean Squared Error (deviation in rupees)</span>
+                </div>
+              </div>
+
+              <div class="template-exporter-container mt-6">
+                <h4>1. Download Data Template</h4>
+                <p>Download a template formatted with the correct headings to compile your own historical sales data.</p>
+                <button class="btn secondary-btn mt-2" id="download-template-btn">
+                  <i data-lucide="download"></i> Export CSV Template
+                </button>
+              </div>
+
+              <div class="retrain-uploader-container mt-6">
+                <h4>2. Upload Custom Dataset</h4>
+                <p>Upload a CSV file containing your organization's historical weekly sales numbers to train a fresh model.</p>
+                
+                <div class="upload-dropzone" id="upload-zone">
+                  <i data-lucide="upload-cloud" class="upload-icon"></i>
+                  <p class="primary-text">Drag & drop your sales CSV here or <span>browse files</span></p>
+                  <p class="secondary-text">Supported format: CSV (Max size 10MB)</p>
+                  <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                </div>
+                
+                <div class="upload-progress-container hidden" id="upload-progress-container">
+                  <div class="progress-bar">
+                    <div class="progress-fill" id="upload-progress-fill" style="width: 0%"></div>
+                  </div>
+                  <div class="progress-meta">
+                    <span id="upload-filename">filename.csv</span>
+                    <span id="upload-status">Uploading...</span>
+                  </div>
+                </div>
+
+                <div class="upload-alert hidden" id="upload-alert">
+                  <i data-lucide="alert-circle" class="alert-icon"></i>
+                  <span class="alert-message">Error message details here.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Model Details and Technical Info -->
+            <div class="glass-panel">
+              <div class="panel-header">
+                <h3>Predictive Architecture Specifications</h3>
+                <p>Technical highlights of the running ensemble ML pipelines</p>
+              </div>
+              
+              <div class="specs-list mt-4">
+                <div class="spec-row">
+                  <span class="label">Model Class</span>
+                  <span class="val text-purple">sklearn.ensemble.RandomForestRegressor</span>
+                </div>
+                <div class="spec-row">
+                  <span class="label">Number of Trees</span>
+                  <span class="val">100 estimators</span>
+                </div>
+                <div class="spec-row">
+                  <span class="label">Split Criterion</span>
+                  <span class="val">Squared Error</span>
+                </div>
+                <div class="spec-row">
+                  <span class="label">Model Features (7)</span>
+                  <span class="val font-mono">Marketing_Spend, Discount_Level, Price_Index, Competitor_Price_Index, Seasonality_Index, Economic_Sentiment, Web_Traffic</span>
+                </div>
+                <div class="spec-row">
+                  <span class="label">Target Column</span>
+                  <span class="val font-mono">Sales_Revenue</span>
+                </div>
+              </div>
+
+              <div class="specs-narrative mt-6">
+                <h4><i data-lucide="help-circle" class="text-blue"></i> How this model forecasts sales:</h4>
+                <p>When you modify scenario inputs using the simulator, the system generates future feature records for the next 26 weeks. It projects organic web traffic as a function of marketing spend and discount level, computes the localized seasonality indices based on the calendar timeline, and sets economic sentiment as a rolling average. It then runs the random forest ensemble to calculate a robust sales projection. The prediction intervals are derived dynamically from the residual standard deviations of the model validation split.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- App Custom Script -->
+  <script src="app.js"></script>
+</body>
+</html>
